@@ -1,0 +1,152 @@
+import { expect, test, type Page } from "@playwright/test";
+import { installFakeDeepgram } from "./fake-deepgram";
+
+const ANDROID_UA =
+  "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36";
+
+async function listen(page: Page) {
+  await installFakeDeepgram(page);
+  await page.goto("/");
+  await page.getByLabel("Your train number").fill("12627");
+  await page.getByRole("button", { name: "Start listening" }).click();
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(/Listening for train 12627/);
+}
+
+async function announce(page: Page) {
+  await page.evaluate(() => window.__say("train number 1 2 6 2 7", false));
+}
+
+async function finish(page: Page, text = "train number 1 2 6 2 7 platform changed to platform 6") {
+  await page.evaluate((t) => {
+    window.__say(t, true);
+    window.__utteranceEnd();
+  }, text);
+}
+
+test("T6.1 flash and large text on match, then the event", async ({ page }) => {
+  await listen(page);
+  await announce(page);
+
+  const alert = page.getByTestId("alert");
+  await expect(alert).toBeVisible();
+  await expect(alert.locator(".alert-event")).toHaveText("Your train was announced");
+  const flash = alert.locator(".flash");
+  await expect(flash).toBeAttached();
+  expect(await flash.evaluate((el) => getComputedStyle(el).animationName)).toBe("flash");
+  const size = await alert.locator(".alert-event").evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(size).toBeGreaterThanOrEqual(48);
+  await expect(page.getByRole("button", { name: "Got it" })).toBeFocused();
+
+  await finish(page);
+  await expect(alert.locator(".alert-event")).toHaveText("The platform has changed to 6");
+});
+
+test("reduced motion: no flashing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await listen(page);
+  await announce(page);
+  const flash = page.getByTestId("alert").locator(".flash");
+  expect(await flash.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+});
+
+test.describe("on Android", () => {
+  test.use({ userAgent: ANDROID_UA });
+
+  test("T6.2 vibrates on match, then with the event pattern", async ({ page }) => {
+    await listen(page);
+    await announce(page);
+    await finish(page);
+    await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
+    expect(await page.evaluate(() => window.__vibrations)).toEqual([
+      [400, 100, 400],
+      [200, 100, 200, 100, 200],
+    ]);
+  });
+});
+
+test("desktop does not vibrate", async ({ page }) => {
+  await listen(page);
+  await announce(page);
+  await finish(page);
+  await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
+  expect(await page.evaluate(() => window.__vibrations)).toEqual([]);
+});
+
+for (const [name, viewport] of [
+  ["phone 360px", { width: 360, height: 740 }],
+  ["laptop 1440px", { width: 1440, height: 900 }],
+] as const) {
+  test(`T6.3 alert is readable on ${name}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await listen(page);
+    await announce(page);
+    await finish(page, "train number 1 2 6 2 7 is running late by one hour twenty minutes");
+    const alert = page.getByTestId("alert");
+    await expect(alert.locator(".alert-event")).toHaveText("The train is running 1 hour 20 minutes late");
+
+    const fits = await page.evaluate(() => {
+      const root = document.documentElement;
+      const button = document.querySelector(".alert-screen .dismiss")!.getBoundingClientRect();
+      return { noSideScroll: root.scrollWidth <= root.clientWidth, buttonOnScreen: button.bottom <= window.innerHeight };
+    });
+    expect(fits).toEqual({ noSideScroll: true, buttonOnScreen: true });
+    await page.screenshot({ path: `test-results/screenshots/alert-${viewport.width}.png` });
+  });
+}
+
+test("T6.4 Got it returns to the listening screen", async ({ page }) => {
+  await listen(page);
+  await announce(page);
+  await finish(page);
+  await page.getByRole("button", { name: "Got it" }).click();
+  await expect(page.getByTestId("alert")).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("status")).toHaveText(/Listening for train 12627/);
+
+  // Still listening: the same event again within 2 minutes stays quiet, a new one alerts.
+  await announce(page);
+  await finish(page);
+  await expect(page.getByTestId("alert")).toHaveCount(0);
+  await announce(page);
+  await finish(page, "train number 1 2 6 2 7 has been cancelled");
+  await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The train has been cancelled");
+});
+
+test("keeps listening after the train is heard and signs the full event from a later utterance", async ({ page }) => {
+  await listen(page);
+  await page.evaluate(() => {
+    window.__say("passengers attention please train number 1 2 6 2 7 karnataka express", true);
+    window.__utteranceEnd();
+  });
+  const alert = page.getByTestId("alert");
+  await expect(alert.locator(".alert-event")).toHaveText("Your train was announced");
+  await expect(alert).toContainText("Listening to the full announcement...");
+
+  await page.evaluate(() => {
+    window.__say("has arrived on platform number 2", true);
+    window.__utteranceEnd();
+  });
+  await expect(alert.locator(".alert-event")).toHaveText("The train has arrived on platform 2");
+  await expect(page.getByTestId("gloss")).toHaveText("train12627platform 2arrive");
+});
+
+test("shows the announcement in English and Hindi, and adds details said later", async ({ page }) => {
+  await listen(page);
+  await page.evaluate(() => {
+    window.__say("train number 1 2 6 2 7 is running late", true);
+    window.__utteranceEnd();
+  });
+  const alert = page.getByTestId("alert");
+  await expect(alert.locator(".alert-event")).toHaveText("The train is running late");
+  await expect(alert.locator(".alert-event-hi")).toHaveText("ट्रेन देरी से चल रही है");
+  await expect(alert).toContainText("Listening to the full announcement...");
+
+  await page.evaluate(() => {
+    window.__say("by one hour twenty minutes", true);
+    window.__utteranceEnd();
+  });
+  await expect(alert.locator(".alert-event")).toHaveText("The train is running 1 hour 20 minutes late");
+  await expect(alert.locator(".alert-event-hi")).toHaveText("ट्रेन 1 घंटा 20 मिनट देरी से चल रही है");
+  await expect(alert.locator(".fact")).toContainText(["Train / ट्रेन12627", "Delay / देरी1 hour 20 minutes / 1 घंटा 20 मिनट"]);
+  await expect(page.getByTestId("gloss")).toHaveText("train126271hour20minutelate");
+});

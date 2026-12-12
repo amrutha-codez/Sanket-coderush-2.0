@@ -1,0 +1,177 @@
+{
+  "source": "ISL Dictionary, https://drive.google.com/drive/folders/1U-Pr4r1-cupgNOOq9NH_uTsQnPSVEKco",
+  "tokens": {
+    "TRAIN": {
+      "file": "TRAIN.mp4",
+      "seconds": 2.52
+    },
+    "PLATFORM": {
+      "file": "PLATFORM.mp4",
+      "seconds": 1.76,
+      "unverified": "Segment chosen by Claude from a 10 s video with several signs (forearm held flat over the other hand, shown twice; first round used). Signer stands right of centre, so the crop is shifted right. An ISL user must confirm."
+    },
+    "ARRIVE": {
+      "file": "ARRIVE.mp4",
+      "seconds": 1.8,
+      "unverified": "Word sign shown right after the 'Arrival' title (right fist lands on the open left palm), chosen by Claude. Cropped to the signer, clear of the slide panel, name badge and logo. An ISL user must confirm.",
+      "credit": "IEQ Foundation ISL lesson 'Arrival' (signer Ravi Poonia), screen recording"
+    },
+    "PLATFORM_ONE": {
+      "file": "PLATFORM_ONE.mp4",
+      "seconds": 2.56,
+      "unverified": "PLATFORM followed by the number, one phrase, as captioned by the source. Trim points chosen by Claude (rest pose to rest pose). An ISL user should confirm.",
+      "credit": "Anuprayaas ISL video (screen recording); the source's caption names the phrase"
+    },
+    "PLATFORM_TWO": {
+      "file": "PLATFORM_TWO.mp4",
+      "seconds": 2.4,
+      "unverified": "PLATFORM followed by the number, one phrase, as captioned by the source. Trim points chosen by Claude (rest pose to rest pose). An ISL user should confirm.",
+      "credit": "Anuprayaas ISL video (screen recording); the source's caption names the phrase"
+    },
+    "PLATFORM_THREE": {
+      "file": "PLATFORM_THREE.mp4",
+      "seconds": 2.4,
+      "unverified": "PLATFORM followed by the number, one phrase, as captioned by the source. Trim points chosen by Claude (rest pose to rest pose). An ISL user should confirm.",
+      "credit": "Anuprayaas ISL video (screen recording); the source's caption names the phrase"
+    },
+    "PLATFORM_FOUR": {
+      "file": "PLATFORM_FOUR.mp4",
+      "seconds": 2.68,
+      "unverified": "PLATFORM followed by the number, one phrase, as captioned by the source. Trim points chosen by Claude (rest pose to rest pose). An ISL user should confirm.",
+      "credit": "Anuprayaas ISL video (screen recording); the source's caption names the phrase"
+    },
+    "COME": {
+      "file": "COME.mp4",
+      "seconds": 1.32
+    },
+    "GO": {
+      "file": "GO.mp4",
+      "seconds": 1.84
+    },
+    "LATE": {
+      "file": "LATE.mp4",
+      "seconds": 2.64
+    },
+    "CANCEL": {
+      "file": "CANCEL.mp4",
+      "seconds": 1.72
+    },
+    "CHANGE": {
+      "file": "CHANGE.mp4",
+      "seconds": 2.96
+    },
+    "MINUTE": {
+      "file": "MINUTE.mp4",
+      "seconds": 1.48,
+      "unverified": "Segment chosen by Claude from an explanation video (index finger moving along the other wrist, like a clock hand on a watch). An ISL user must confirm."
+    },
+    "HOUR": {
+      "file": "HOUR.mp4",
+      "seconds": 2.2
+    },
+    "ZERO": {
+      "file": "ZERO.mp4",
+      "seconds": 2.44
+    },
+    "ONE": {
+      "file": "ONE.mp4",
+      "seconds": 1.72
+    },
+    "TWO": {
+      "file": "TWO.mp4",
+      "seconds": 1.72
+    },
+    "THREE": {
+      "file": "THREE.mp4",
+      "seconds": 2.0
+    },
+    "FOUR": {
+      "file": "FOUR.mp4",
+      "seconds": 2.96
+    },
+    "FIVE": {
+      "file": "FIVE.mp4",
+      "seconds": 2.64
+    },
+    "SIX": {
+      "file": "SIX.mp4",
+      "seconds": 2.28
+    },
+    "SEVEN": {
+      "file": "SEVEN.mp4",
+      "seconds": 2.44
+    },
+    "EIGHT": {
+      "file": "EIGHT.mp4",
+      "seconds": 2.72
+    },
+    "NINE": {
+      "file": "NINE.mp4",
+      "seconds": 2.64
+    },
+    "TEN": {
+      "file": "TEN.mp4",
+      "seconds": 2.28
+    },
+    "ELEVEN": {
+      "file": "ELEVEN.mp4",
+      "seconds": 2.08
+    },
+    "TWELVE": {
+      "file": "TWELVE.mp4",
+      "seconds": 2.12
+    },
+    "THIRTEEN": {
+      "file": "THIRTEEN.mp4",
+      "seconds": 2.2
+    },
+    "FOURTEEN": {
+      "file": "FOURTEEN.mp4",
+      "seconds": 1.96
+    },
+    "FIFTEEN": {
+      "file": "FIFTEEN.mp4",
+      "seconds": 2.6
+    },
+    "SIXTEEN": {
+      "file": "SIXTEEN.mp4",
+      "seconds": 2.24
+    },
+    "SEVENTEEN": {
+      "file": "SEVENTEEN.mp4",
+      "seconds": 2.68
+    },
+    "EIGHTEEN": {
+      "file": "EIGHTEEN.mp4",
+      "seconds": 2.96
+    },
+    "NINETEEN": {
+      "file": "NINETEEN.mp4",
+      "seconds": 2.4
+    },
+    "TWENTY": {
+      "file": "TWENTY.mp4",
+      "seconds": 2.48
+    },
+    "TWENTY_ONE": {
+      "file": "TWENTY_ONE.mp4",
+      "seconds": 2.68
+    },
+    "THIRTY": {
+      "file": "THIRTY.mp4",
+      "seconds": 2.96
+    },
+    "FIFTY": {
+      "file": "FIFTY.mp4",
+      "seconds": 2.32
+    },
+    "SIXTY": {
+      "file": "SIXTY.mp4",
+      "seconds": 2.96
+    },
+    "SEVENTY": {
+      "file": "SEVENTY.mp4",
+      "seconds": 2.36
+    }
+  }
+}
