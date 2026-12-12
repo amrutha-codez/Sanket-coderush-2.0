@@ -114,7 +114,8 @@ Tracker (`tracker.ts`)
 - [x] T6.6 E2E: the event is decided only after a 3 s pause: "running late", speech again within 3 s ("by one hour twenty minutes"), then the alert shows "running 1 hour 20 minutes late" in English and Hindi with the facts and signs; never the partial reading
 - [x] T6.7 E2E: "Test vibration and flash" vibrates with the match pattern and flashes; the alert flash covers the whole background (screenshots)
 - [x] T6.8 Vibration is called without an Android user agent (Chrome desktop-site mode), unit + e2e
-- [x] T6.9 E2E: the same announcement again within 2 minutes shows its details again (no second signal) instead of closing the alert
+- [x] T6.9 E2E: the same announcement again within 2 minutes shows its details again (no second event pattern) instead of closing the alert
+- [x] T6.11 E2E: every announcement of the train vibrates (match pattern), also with the previous alert still on screen; a new event then plays its own pattern
 - [ ] T6.10 Vibration on the team's Android phone (manual): the call is made, the phone does not vibrate; the test button now names in-app browsers and the phone settings to check
 - [x] T6.5 E2E: train number, pause, then the event -> the alert changes from "Your train was announced" to the event and signs the full gloss ("Arrived on platform 2": TRAIN 1 2 6 2 7 PLATFORM 2 ARRIVE)
 
@@ -174,7 +175,7 @@ Playback
 | 3 | 3 | 0 | 0 |
 | 4 | 4 | 0 | 0 |
 | 5 | 4 | 1 | 0 |
-| 6 | 9 | 0 | 1 |
+| 6 | 10 | 0 | 1 |
 | 7 | 8 | 1 | 8 |
 | 8 | 2 | 0 | 1 |
 | 9 | 0 | 0 | 7 |

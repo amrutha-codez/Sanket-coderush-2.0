@@ -58,8 +58,39 @@ test.describe("on Android", () => {
     await finish(page);
     await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
     expect(await page.evaluate(() => window.__vibrations)).toEqual([
-      [400, 100, 400],
+      [600, 150, 600, 150, 600],
       [200, 100, 200, 100, 200],
+    ]);
+  });
+
+  test("vibrates on every announcement of the train, even with the alert still on screen", async ({ page }) => {
+    await listen(page);
+    const vibrations = () => page.evaluate(() => window.__vibrations.length);
+    await announce(page);
+    await finish(page);
+    await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
+    expect(await vibrations()).toBe(2);
+
+    // The same announcement again, "Got it" not tapped: the train-heard signal fires again.
+    await announce(page);
+    expect(await vibrations()).toBe(3);
+    await finish(page);
+    await page.waitForTimeout(2500);
+    // Same event within 2 minutes: no second event pattern, but the details are shown again.
+    await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
+    expect(await page.evaluate(() => window.__vibrations)).toEqual([
+      [600, 150, 600, 150, 600],
+      [200, 100, 200, 100, 200],
+      [600, 150, 600, 150, 600],
+    ]);
+
+    // A new event for the train: train-heard, then the event's own pattern.
+    await announce(page);
+    await finish(page, "train number 1 2 6 2 7 has been cancelled");
+    await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The train has been cancelled");
+    expect((await page.evaluate(() => window.__vibrations)).slice(3)).toEqual([
+      [600, 150, 600, 150, 600],
+      [800, 200, 800, 200, 800],
     ]);
   });
 });
@@ -70,7 +101,7 @@ test("vibrates without an Android user agent too (Chrome desktop-site mode)", as
   await finish(page);
   await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
   expect(await page.evaluate(() => window.__vibrations)).toEqual([
-    [400, 100, 400],
+    [600, 150, 600, 150, 600],
     [200, 100, 200, 100, 200],
   ]);
 });
@@ -166,7 +197,7 @@ test("the test button vibrates and flashes", async ({ page }) => {
   await installFakeDeepgram(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Test vibration and flash" }).click();
-  expect(await page.evaluate(() => window.__vibrations)).toEqual([[400, 100, 400]]);
+  expect(await page.evaluate(() => window.__vibrations)).toEqual([[600, 150, 600, 150, 600]]);
   await expect(page.locator(".test-flash")).toBeAttached();
   await expect(page.getByRole("note")).toContainText("Vibration sent");
 });

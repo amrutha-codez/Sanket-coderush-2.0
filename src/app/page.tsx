@@ -160,8 +160,11 @@ export default function Home() {
         clearTimeout(quiet);
         setHeard(text);
         if (debugOn && isFinal) setDiag((d) => ({ ...d, words: d.words + text.split(" ").length }));
-        // First signal as soon as the train is heard, before the details.
-        if (tracker.update(text, isFinal) && !alertRef.current) {
+        // First signal as soon as the train is heard, before the details: on every
+        // announcement of the train, even with an earlier alert still on screen.
+        if (tracker.update(text, isFinal)) {
+          // A new announcement: back to "Your train was announced" until it has
+          // been read, so its details (even a repeat) replace the old ones.
           showAlert({ kind: "matched", at: Date.now() });
           signal("match");
         }

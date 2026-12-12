@@ -567,3 +567,14 @@ Reported on the phone: no vibration, and no platform number shown.
   button now says when the page is open in another app's browser (user agent "; wv)") and
   which settings to check (silent mode, Do Not Disturb, touch vibration, battery saver).
 Tests: 77 unit, 29 e2e.
+
+### Vibrate on every match  (2026-12-12, v1.1)
+Reported: the phone did not vibrate for every match.
+Cause: the train-heard signal only fired when no alert was on screen, so a second
+announcement while the first alert was up ("Got it" not tapped) passed silently; a repeat
+of the same event also skipped the event pattern.
+Fix: every announcement of the train flashes and vibrates when the train is heard and
+switches the screen back to "Your train was announced" until the announcement is read, so a
+repeat's details are shown fresh. The match pattern is longer, [600,150,600,150,600], to be
+felt in a hand or pocket. The 2-minute rule now only stops a second event pattern.
+Tests: 77 unit, 30 e2e (new: second announcement with the alert on screen, repeat, new event).

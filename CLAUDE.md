@@ -32,8 +32,9 @@ announcements from a separate device (phone or speaker).
    normal network.
 3. Extracts the correct event type and platform in at least 18 of 20 test
    announcements.
-4. A repeated announcement (the same event in another language within
-   2 minutes) does not trigger a second alert.
+4. Every announcement of the passenger's train vibrates and flashes when the
+   train is heard. A repeated announcement (the same event within 2 minutes)
+   shows its details again but does not repeat the event's vibration pattern.
 5. Works end to end on Android Chrome, iPhone Safari and Mac (Safari and
    Chrome). Vibration on Android only; visual alert everywhere.
 6. No API key or cloud credential is ever sent to the browser.
@@ -252,9 +253,11 @@ type AnnouncementEvent = {
   readable) with a frame round the edge; at most 2 flashes per second (WCAG
   2.3.1 allows 3); a steady frame with `prefers-reduced-motion`. Signal twice:
   on the train match, then with the event's own vibration pattern.
-- A repeat (the same event for the train within 2 minutes) does not signal
-  again, but if the train-heard alert is up its details are shown again: it
-  used to close, leaving no platform on screen.
+- Every time the train is heard (once per announcement) the app flashes and
+  vibrates with the match pattern [600,150,600,150,600] and shows "Your train
+  was announced", even if an earlier alert is still on screen (it used to stay
+  silent then). A repeat (the same event within 2 minutes) does not play the
+  event pattern again, but its details are shown again.
 - Spoken digits are joined into one number, so a number said right after the
   train number ("12627 छह नंबर प्लेटफार्म") is split off the train number
   before the platform is read.

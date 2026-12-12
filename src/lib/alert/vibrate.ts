@@ -5,7 +5,8 @@ export type Signal = "match" | EventType;
 // Milliseconds, vibrate/pause alternating. Each pattern is distinct so the
 // event can be told apart without looking at the screen.
 export const VIBRATION_PATTERNS: Record<Signal, number[]> = {
-  match: [400, 100, 400],
+  // Long, so it is felt in a hand or a pocket.
+  match: [600, 150, 600, 150, 600],
   arriving: [100, 100, 100],
   departing: [300, 100, 100, 100, 300],
   on_platform: [250, 250, 250],
