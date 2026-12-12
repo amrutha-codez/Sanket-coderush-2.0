@@ -94,11 +94,14 @@ async function askModel(transcript: string, trainNumber: string): Promise<Announ
   return res.ok ? (await res.json()).event : null;
 }
 
-// The page's logic (src/app/page.tsx), on the audio timeline.
+// The page's logic (src/app/page.tsx), on the audio timeline: the announcement
+// is read once, after END_PAUSE_MS of silence (UtteranceEnd + 2 s), and any
+// speech cancels the wait. `shown` keeps every final alert with the text it read.
 async function pipeline(messages: Message[], train: string) {
   const tracker = createTracker(train);
   const shouldAlert = createDedupe();
   const alerts: AnnouncementEvent[] = [];
+  const shown: string[] = [];
   let firstMatch: number | null = null;
   let unclear = false;
   let modelCalls = 0;
@@ -106,14 +109,20 @@ async function pipeline(messages: Message[], train: string) {
   const handle = async (result: Utterance | null, at: number) => {
     if (!result) return;
     const { transcript, match, extraction, done } = result;
-    const show = (event: AnnouncementEvent) => shouldAlert(event, at) && alerts.push(event);
-    if (match && extraction.confident && extraction.event) return void show(extraction.event);
     if (!match && rulesCanRead(transcript)) return;
     if (!done) return;
+    const show = (event: AnnouncementEvent) => {
+      if (shouldAlert(event, at)) alerts.push(event);
+      shown.push(`${describeEvent(event)} <- "${transcript}"`);
+    };
+    if (match && extraction.confident && extraction.event) return show(extraction.event);
     modelCalls++;
     const event = await askModel(transcript, train);
     if (event) show(event);
-    else if (match) unclear = true;
+    else if (match) {
+      unclear = true;
+      shown.push(`UNCLEAR <- "${transcript}"`);
+    }
   };
 
   let quietUntil: number | null = null;
@@ -123,16 +132,16 @@ async function pipeline(messages: Message[], train: string) {
       quietUntil = null;
     }
     if (m.kind === "result") {
+      quietUntil = null;
       if (tracker.update(m.text, m.isFinal) && firstMatch === null) firstMatch = m.at;
     } else {
-      quietUntil = null;
       const result = tracker.end(m.at);
       await handle(result, m.at);
-      if (result && !result.done && result.match) quietUntil = m.at + 4000;
+      if (result && !result.done && result.match) quietUntil = m.at + 2000;
     }
   }
   await handle(tracker.flush(), Infinity);
-  return { alerts, firstMatch, unclear, modelCalls };
+  return { alerts, shown, firstMatch, unclear, modelCalls };
 }
 
 const describeEvent = (e: AnnouncementEvent) =>
@@ -162,7 +171,7 @@ describe.skipIf(!PCM)("recordings (live)", () => {
       rows.push(
         `| ${name} | ${label.type ?? "none"}${label.platform ? ` p${label.platform}` : ""} | ${label.train ?? "?"} | ${[...counts.keys()].join(", ") || "none"} | ${train ?? "-"}${label.train ? "" : " (heard)"} | ${run?.firstMatch != null ? `${(run.firstMatch / 1000).toFixed(1)} s` : "no"} | ${got.map(describeEvent).join("; ") || (run?.unclear ? "unclear" : "none")} | ${run?.modelCalls ?? 0} | ${verdict} |`,
       );
-      transcripts.push(`### ${name}\n\n${full || "(nothing heard)"}\n`);
+      transcripts.push(`### ${name}\n\n${full || "(nothing heard)"}\n\nShown:\n${(run?.shown ?? []).map((x) => `- ${x}`).join("\n") || "- nothing"}\n`);
       console.log(rows.at(-1));
     }
     writeFileSync(

@@ -60,7 +60,7 @@ export function templateGloss(event: AnnouncementEvent): string[] {
     case "platform_change":
       return [...train, "PLATFORM", "CHANGE", ...platform];
     case "delayed":
-      return [...train, ...durationTokens(event.delayMinutes ?? 0), "LATE"];
+      return [...train, ...durationTokens(event.delayMinutes ?? 0), "LATE", ...(platform.length ? [...platform, "COME"] : [])];
     case "cancelled":
       return [...train, "CANCEL"];
   }

@@ -73,7 +73,7 @@ Example: platform change, train 12627, platform 6
 Templates (`src/lib/isl/templates.ts`): arriving `TRAIN <digits> PLATFORM <n> COME`,
 departing `... PLATFORM <n> GO`, on platform / arrived `... PLATFORM <n> ARRIVE`, platform change
 `... PLATFORM CHANGE PLATFORM <n>`, delayed `... [<h> HOUR] [<m> MINUTE] LATE`,
-cancelled `... CANCEL`. Platforms 1-4 are signed as one phrase clip
+cancelled `... CANCEL`. A delay with a platform ends `... LATE PLATFORM <n> COME`. Platforms 1-4 are signed as one phrase clip
 (`PLATFORM_ONE` ... `PLATFORM_FOUR`) instead of PLATFORM + the number. The player (`src/lib/isl/player.ts`) alternates two
 video elements so the next clip is loaded while the current one plays, with a
 0.2 s crossfade (none with reduced motion): every clip starts and ends at the
@@ -212,6 +212,7 @@ type AnnouncementEvent = {
   type: EventType;
   platform?: number;
   delayMinutes?: number;
+  time?: string;            // the time said ("at 18 hours", "8 बजे"), "H:MM"
   source: "rules" | "llm";
   transcript: string;
 };
@@ -258,6 +259,13 @@ type AnnouncementEvent = {
   was announced", even if an earlier alert is still on screen (it used to stay
   silent then). A repeat (the same event within 2 minutes) does not play the
   event pattern again, but its details are shown again.
+- Clock times ("expected at 8 hours", "at 18 hours 30 minutes", "8 बजे",
+  "3 बजकर 20 मिनट") are read as `time` and removed before the delay is read;
+  the delay is the first duration said (Hindi and English repeat it, so they
+  are not added). A late train's alert says where and when it will arrive
+  ("running 30 minutes late and will arrive on platform 7 at 8:00") and signs
+  `... LATE PLATFORM <n> COME`; a departure with a time says it. Facts row:
+  train, platform, time, delay.
 - Spoken digits are joined into one number, so a number said right after the
   train number ("12627 छह नंबर प्लेटफार्म") is split off the train number
   before the platform is read.

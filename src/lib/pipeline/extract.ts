@@ -98,15 +98,48 @@ function findPlatform(text: string, type: EventType): number | undefined {
   return (fresh.find((m) => m.before.endsWith(" to ")) ?? fresh[0])?.platform;
 }
 
+const HOUR = "(?:hours?|hrs?|ghanta|ghante|घंटा|घंटे|घण्टा|घण्टे|घंटों)";
+const MINUTE = "(?:minutes?|mins?|minat|minit|मिनट|मिनिट|मिनटों)";
+// Hindi fractions of an hour, written with or without the nukta (ढ़ / ढ).
+const FRACTION_HOURS: [RegExp, number][] = [
+  [new RegExp(`(?<=^| )(?:sawa|सवा) ${HOUR}`), 75],
+  [new RegExp(`(?<=^| )(?:dedh|डेढ़|डेढ़|डेढ) ${HOUR}`), 90],
+  [new RegExp(`(?<=^| )(?:dhai|ढाई|ढ़ाई) ${HOUR}`), 150],
+];
+
+// Clock times: "at 8 hours", "at 18 hours 30 minutes", "8 बजे", "3 बजकर 20 मिनट", "18:30".
+const TIMES = [
+  new RegExp(`(?<=^| )at (\\d{1,2}) ${HOUR}(?: (\\d{1,2}) ${MINUTE})?(?= |$)`, "g"),
+  new RegExp(`(?<=^| )(\\d{1,2}) (?:बजकर|bajkar) (\\d{1,2}) ${MINUTE}(?= |$)`, "g"),
+  /(?<=^| )(\d{1,2}) (?:बजे|baje)(?= |$)/g,
+  /(?<=^| )(\d{1,2}):(\d{2})(?= |$)/g,
+];
+
+function findTime(text: string): string | undefined {
+  const found = TIMES.flatMap((re) => [...text.matchAll(re)])
+    .filter((m) => Number(m[1]) < 24 && Number(m[2] ?? 0) < 60)
+    .sort((x, y) => x.index - y.index)[0];
+  return found && `${Number(found[1])}:${String(Number(found[2] ?? 0)).padStart(2, "0")}`;
+}
+
+// The first duration said, after removing clock times ("expected at 8 hours" is
+// not 8 hours late). Hindi and English repeat the delay, so they are not added.
 function findDelay(text: string): number | undefined {
-  const hours = text.match(/(?<=^| )(\d+) (?:hours?|hrs?|ghanta|ghante|घंटा|घंटे|घण्टा|घण्टे)(?= |$)/);
-  const minutes = text.match(/(?<=^| )(\d+) (?:minutes?|mins?|minat|मिनट)(?= |$)/);
-  let total = 0;
-  if (hours) total += Number(hours[1]) * 60;
-  if (minutes) total += Number(minutes[1]);
-  if (/half an hour|aadha ghanta|आधा घंटा|आधे घंटे/.test(text)) total += 30;
-  if (/(?<=^| )(?:dedh|डेढ) (?:ghanta|ghante|घंटा|घंटे|hours?)/.test(text)) total += 90;
-  return total > 0 ? total : undefined;
+  const t = TIMES.reduce((acc, re) => acc.replace(re, " "), text);
+  const candidates: [number, number][] = [];
+  for (const m of t.matchAll(new RegExp(`(?<=^| )(\\d+)( and a half)? ${HOUR}(?: (\\d+) ${MINUTE})?(?= |$)`, "g"))) {
+    candidates.push([m.index, Number(m[1]) * 60 + (m[2] ? 30 : 0) + Number(m[3] ?? 0)]);
+  }
+  for (const m of t.matchAll(new RegExp(`(?<=^| )(\\d+) ${MINUTE}(?= |$)`, "g"))) candidates.push([m.index, Number(m[1])]);
+  for (const m of t.matchAll(/half an hour|aadha ghanta|आधा घंटा|आधे घंटे/g)) candidates.push([m.index, 30]);
+  for (const m of t.matchAll(/(?<=^| )(?<!half )an hour(?= |$)/g)) candidates.push([m.index, 60]);
+  for (const [re, minutes] of FRACTION_HOURS) {
+    const m = t.match(re);
+    if (m) candidates.push([m.index ?? 0, minutes]);
+  }
+  // A minute count inside "1 hour 20 minutes" is part of the hour phrase found first.
+  const first = candidates.filter(([, n]) => n > 0).sort((x, y) => x[0] - y[0])[0];
+  return first?.[1];
 }
 
 // Spoken digits are joined into one number, so a number said right after the
@@ -126,6 +159,7 @@ export function extractEvent(transcript: string, trainNumber: string): Extractio
     type,
     platform: findPlatform(text, type),
     delayMinutes: type === "delayed" ? findDelay(text) : undefined,
+    time: findTime(text),
     source: "rules",
     transcript,
   };

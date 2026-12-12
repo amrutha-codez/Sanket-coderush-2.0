@@ -11,6 +11,8 @@ export type AnnouncementEvent = {
   type: EventType;
   platform?: number;
   delayMinutes?: number;
+  // The time the announcement gives ("expected at 18 hours", "3 बजकर 20 मिनट"), "H:MM".
+  time?: string;
   source: "rules" | "llm";
   transcript: string;
 };

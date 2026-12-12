@@ -23,6 +23,7 @@ describe("template gloss", () => {
     expect(templateGloss(event("on_platform", { platform: 1 }))).toEqual([...TRAIN, "PLATFORM_ONE", "ARRIVE"]);
     expect(templateGloss(event("platform_change", { platform: 6 }))).toEqual([...TRAIN, "PLATFORM", "CHANGE", "PLATFORM", "SIX"]);
     expect(templateGloss(event("delayed", { delayMinutes: 20 }))).toEqual([...TRAIN, "TWENTY", "MINUTE", "LATE"]);
+    expect(templateGloss(event("delayed", { delayMinutes: 30, platform: 5 }))).toEqual([...TRAIN, "THIRTY", "MINUTE", "LATE", "PLATFORM", "FIVE", "COME"]);
     expect(templateGloss(event("cancelled"))).toEqual([...TRAIN, "CANCEL"]);
     expect(templateGloss(event("arriving"))).toEqual([...TRAIN, "COME"]);
     expect(templateGloss(event("platform_change", { platform: 2 }))).toEqual([...TRAIN, "PLATFORM", "CHANGE", "PLATFORM_TWO"]);

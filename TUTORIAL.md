@@ -578,3 +578,20 @@ switches the screen back to "Your train was announced" until the announcement is
 repeat's details are shown fresh. The match pattern is longer, [600,150,600,150,600], to be
 felt in a hand or pocket. The 2-minute rule now only stops a second event pattern.
 Tests: 77 unit, 30 e2e (new: second announcement with the alert on screen, repeat, new event).
+
+### Complete details: late trains, platform, announced time  (2026-12-12)
+Reported: the alert did not show complete information, such as arriving late or the
+platform number.
+Found by running the team's recordings through the current page logic (the evaluation
+now copies it: read once after 3 s of silence, every final alert recorded with its text):
+- "expected to arrive here at 8 hours" was read as an 8-hour delay and added to the Hindi
+  "30 minute": 510 min. Clock times are now read as `time` and removed first; the delay is
+  the first duration said.
+- A late train's platform was found but only shown in the small facts box. The sentence now
+  says "...late and will arrive on platform 7 at 8:00" (Hindi "...और 8:00 बजे प्लेटफॉर्म 7
+  पर आएगी"), the signs add PLATFORM 7 COME, and a Time / समय box shows the time.
+- Departures with a time: "The train will depart from platform 3 at 3:20".
+- More delay forms: डेढ़ (with nukta), सवा, ढाई घंटे, मिनिट, "one and a half hours", "an hour".
+Recordings after the fix: Gomti 30 min, platform 7, 8:00; Parasnath 600 min, platform 2,
+18:00. The rest of the misses are Deepgram not hearing the train number or stopping early.
+Tests: 79 unit, 31 e2e.

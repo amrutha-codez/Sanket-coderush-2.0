@@ -78,6 +78,40 @@ describe("extractEvent", () => {
     expect(extract("Train 12627 is running late").delay).toBeUndefined();
   });
 
+  it("clock times are the announced time, not a delay (team recordings)", () => {
+    // Hindi-English(Delay): 30 minutes late, expected at 8:00 on platform 7.
+    const gomti = extractEvent(
+      "कृपया ध्यान दीजिए गाड़ी संख्या एक दो चार एक नौ गोमती express लखनऊ से चलकर इटाला junction के रास्ते new दिल्ली को जाने वाली अपने निर्धारण समय से तीस minute की देरी से चल रही है इसके यहां आठ बजे पर platform प्रमाण सात पर पहुंचने की संभावना है may i have your train number 1 2 4 1 9 गोमती express is reported running late by 0 minutes it is expected to arrive here at 8 hours on platform number 7",
+      "12419",
+    ).event;
+    expect(gomti).toMatchObject({ type: "delayed", delayMinutes: 30, platform: 7, time: "8:00" });
+    // Hindi-English(Delayy): 10 hours late, expected at 18:00 on platform 2.
+    const parasnath = extractEvent(
+      "train number 1 2 9 4 2 superfast express from आसनसोल to भाव नगर via टुंटला is reported running late by 10 hours it is expected to arrive here at 18 hours on platform number 2",
+      "12942",
+    ).event;
+    expect(parasnath).toMatchObject({ type: "delayed", delayMinutes: 600, platform: 2, time: "18:00" });
+    expect(extract("Train 12627 is running 20 minutes late, expected at 18 hours 30 minutes on platform 3")).toMatchObject({
+      delay: 20, platform: 3,
+    });
+    expect(extractEvent("गाड़ी संख्या 12627 दोपहर तीन बजकर बीस minute पर platform number तीन से रवाना होगी", "12627").event).toMatchObject({
+      type: "departing", platform: 3, time: "3:20",
+    });
+    expect(extractEvent("Train 12627 is arriving on platform 6", "12627").event?.time).toBeUndefined();
+  });
+
+  it("more delay forms, and the platform of a late train", () => {
+    expect(extract("गाड़ी 12627 डेढ़ घंटे देरी से चल रही है").delay).toBe(90);
+    expect(extract("गाड़ी 12627 सवा घंटा देरी से चल रही है").delay).toBe(75);
+    expect(extract("गाड़ी 12627 ढाई घंटे की देरी से चल रही है").delay).toBe(150);
+    expect(extract("गाड़ी 12627 चालीस मिनिट देरी से चल रही है").delay).toBe(40);
+    expect(extract("Train 12627 is running one and a half hours late").delay).toBe(90);
+    expect(extract("Train 12627 is running about an hour late").delay).toBe(60);
+    expect(extract("Train 12627 is running late by 30 minutes and will arrive on platform 5")).toMatchObject({
+      type: "delayed", delay: 30, platform: 5,
+    });
+  });
+
   it("T1.14 unknown phrasing returns low confidence", () => {
     expect(extract("Train 12627 please keep your luggage with you")).toEqual({
       confident: false,

@@ -27,5 +27,17 @@ describe("describeEvent", () => {
     expect(d({ type: "delayed", delayMinutes: 80 }).hi).toBe("ट्रेन 1 घंटा 20 मिनट देरी से चल रही है");
     expect(d({ type: "delayed", delayMinutes: 120 }).hi).toBe("ट्रेन 2 घंटे देरी से चल रही है");
     expect(d({ type: "cancelled" }).hi).toBe("ट्रेन रद्द कर दी गई है");
+    expect(d({ type: "delayed", delayMinutes: 30, platform: 5 })).toEqual({
+      en: "The train is running 30 minutes late and will arrive on platform 5",
+      hi: "ट्रेन 30 मिनट देरी से चल रही है और प्लेटफॉर्म 5 पर आएगी",
+    });
+    expect(d({ type: "delayed", delayMinutes: 600, platform: 2, time: "18:00" })).toEqual({
+      en: "The train is running 10 hours late and will arrive on platform 2 at 18:00",
+      hi: "ट्रेन 10 घंटे देरी से चल रही है और 18:00 बजे प्लेटफॉर्म 2 पर आएगी",
+    });
+    expect(d({ type: "departing", platform: 3, time: "3:20" })).toEqual({
+      en: "The train will depart from platform 3 at 3:20",
+      hi: "ट्रेन 3:20 बजे प्लेटफॉर्म 3 से रवाना होगी",
+    });
   });
 });

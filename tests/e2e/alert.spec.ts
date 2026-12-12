@@ -201,3 +201,24 @@ test("the test button vibrates and flashes", async ({ page }) => {
   await expect(page.locator(".test-flash")).toBeAttached();
   await expect(page.getByRole("note")).toContainText("Vibration sent");
 });
+
+test("a late train shows the delay, the platform and the time, in English and Hindi", async ({ page }) => {
+  await listen(page);
+  await announce(page);
+  await finish(
+    page,
+    "train number 1 2 6 2 7 is reported running late by 30 minutes it is expected to arrive here at 18 hours on platform number 7",
+  );
+  const alert = page.getByTestId("alert");
+  await expect(alert.locator(".alert-event")).toHaveText(
+    "The train is running 30 minutes late and will arrive on platform 7 at 18:00",
+  );
+  await expect(alert.locator(".alert-event-hi")).toHaveText("ट्रेन 30 मिनट देरी से चल रही है और 18:00 बजे प्लेटफॉर्म 7 पर आएगी");
+  await expect(alert.locator(".fact")).toContainText([
+    "Train / ट्रेन12627",
+    "Platform / प्लेटफॉर्म7",
+    "Time / समय18:00",
+    "Delay / देरी30 minutes / 30 मिनट",
+  ]);
+  await expect(page.getByTestId("gloss")).toHaveText("train1262730minutelateplatform7come");
+});

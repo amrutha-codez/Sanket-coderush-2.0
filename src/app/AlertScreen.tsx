@@ -60,6 +60,7 @@ export function AlertScreen({ alert, train, flashKey, listening, onDismiss }: Pr
           <dl className="facts">
             <Fact en="Train" hi="ट्रेन" value={train} />
             {event?.platform !== undefined && <Fact en="Platform" hi="प्लेटफॉर्म" value={String(event.platform)} />}
+            {event?.time && <Fact en="Time" hi="समय" value={event.time} />}
             {event?.delayMinutes ? (
               <Fact en="Delay" hi="देरी" value={`${duration(event.delayMinutes).en} / ${duration(event.delayMinutes).hi}`} />
             ) : null}
