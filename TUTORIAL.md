@@ -5,9 +5,9 @@ done, and why. Only verified work is recorded here.
 
 ## Current stage
 
-**Stage: Phases 1, 3-6 and 8 done; Phase 7 clips, templates and player done (AI gloss route waits for Phase 2). Left for the end (by decision): T5.5 real recordings, Phase 2 Bedrock. Vercel preview (T0.4) deferred.**
+**Stage: v1.0, locked 2026-12-12. All phases built and tested; deployed at https://sanket-sigma.vercel.app; the team reports it working on an Android phone.**
 
-Next step: Phase 9 (real devices and the demo run) needs the HTTPS deploy (T0.4). Waiting on people: T7.5 eye check of all clips (PLATFORM and MINUTE first: chosen by Claude), T7.17 Deaf user check of the templates. T5.5 and Phase 2 are done last, at the team's choice. Vercel deploy later, before mic work on real phones (HTTPS needed).
+Built: live listening (Deepgram, Hindi), train match, whole-announcement reading (rules, Bedrock fallback), English + Hindi alert, ISL clip sequence (40 clips), Android vibration, flash, offline PWA. Not built (by decision): the AI gloss route (T7.10-T7.14); the template gloss is used. Waiting on people: T7.5 eye check of the clips, T7.17 Deaf ISL user check of the templates, T7.16 iPhone check, the Hindi translations checked by a Hindi speaker, a long-term Bedrock key, and the GitHub link for automatic deploys (repo owner installs the Vercel app).
 
 ## Starting point
 
