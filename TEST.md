@@ -72,6 +72,7 @@ Tracker (`tracker.ts`)
 - [x] T1.21 Another train's announcement closes the one being collected
 - [x] T1.22 Utterances in a script the rules cannot read are sent together (last 20 s)
 - [x] T1.23 A confident event does not close the announcement; details said later (the delay length) are added
+- [x] T1.25 A platform number said right after the train number (Hindi order "12627 छह नंबर प्लेटफार्म") is read
 - [x] T1.24 "Arrived" wordings are not "arriving": arrived on, has reached, is now on platform, आ गई, पहुँच गई; a whole Hindi + English announcement read at once
 - [x] T4.3 The worklet boosts quiet input (0.01 -> 0.2, 0.05 -> 0.5), leaves 0.8 alone, off by default in the encoder
 
@@ -113,6 +114,8 @@ Tracker (`tracker.ts`)
 - [x] T6.6 E2E: the event is decided only after a 3 s pause: "running late", speech again within 3 s ("by one hour twenty minutes"), then the alert shows "running 1 hour 20 minutes late" in English and Hindi with the facts and signs; never the partial reading
 - [x] T6.7 E2E: "Test vibration and flash" vibrates with the match pattern and flashes; the alert flash covers the whole background (screenshots)
 - [x] T6.8 Vibration is called without an Android user agent (Chrome desktop-site mode), unit + e2e
+- [x] T6.9 E2E: the same announcement again within 2 minutes shows its details again (no second signal) instead of closing the alert
+- [ ] T6.10 Vibration on the team's Android phone (manual): the call is made, the phone does not vibrate; the test button now names in-app browsers and the phone settings to check
 - [x] T6.5 E2E: train number, pause, then the event -> the alert changes from "Your train was announced" to the event and signs the full gloss ("Arrived on platform 2": TRAIN 1 2 6 2 7 PLATFORM 2 ARRIVE)
 
 ## Phase 7: ISL clips and AI gloss (Option A)
@@ -166,12 +169,12 @@ Playback
 | Phase | Passed | Failed | Pending |
 |---|---|---|---|
 | 0 | 5 | 0 | 0 |
-| 1 | 24 | 0 | 0 |
+| 1 | 25 | 0 | 0 |
 | 2 | 6 | 0 | 0 |
 | 3 | 3 | 0 | 0 |
 | 4 | 4 | 0 | 0 |
 | 5 | 4 | 1 | 0 |
-| 6 | 8 | 0 | 0 |
+| 6 | 9 | 0 | 1 |
 | 7 | 8 | 1 | 8 |
 | 8 | 2 | 0 | 1 |
 | 9 | 0 | 0 | 7 |

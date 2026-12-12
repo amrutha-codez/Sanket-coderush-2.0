@@ -43,6 +43,11 @@ describe("extractEvent", () => {
     expect(extract("गाड़ी 12627 प्लेटफार्म 2 पर पहुंच चुकी है").type).toBe("on_platform");
   });
 
+  it("platform number said right after the train number, Hindi order", () => {
+    expect(extract("गाड़ी संख्या 12627 छह नंबर प्लेटफार्म पर आ रही है")).toMatchObject({ type: "arriving", platform: 6 });
+    expect(extract("गाड़ी संख्या एक दो छह दो सात दो नंबर प्लेटफार्म पर खड़ी है")).toMatchObject({ type: "on_platform", platform: 2 });
+  });
+
   it("arrived is not arriving, in English and Hindi", () => {
     expect(extract("Train 12627 arrived on platform number 2")).toMatchObject({ type: "on_platform", platform: 2 });
     expect(extract("Train 12627 has reached platform 5")).toMatchObject({ type: "on_platform", platform: 5 });

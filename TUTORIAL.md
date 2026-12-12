@@ -555,3 +555,15 @@ What:
   vibration was accepted.
 Tests: 76 unit, 29 e2e. T7.15 now measures the event's signs after a replay, since the
 train-heard alert signs the number while the announcement goes on.
+
+### Platform missing on repeats, Hindi number order, vibration help  (2026-12-12)
+Reported on the phone: no vibration, and no platform number shown.
+- Platform: when the same announcement was played again within 2 minutes (as when
+  testing), the repeat rule closed the train-heard alert, so only "Your train was
+  announced" was ever seen. Now the details are shown again, without a second signal.
+- "12627 छह नंबर प्लेटफार्म": the number reader joined 6 onto the train number (126276);
+  `splitTrain` in extract.ts splits a 1-2 digit tail off the passenger's train number.
+- Vibration: the call is made (unit and e2e), so the phone or browser drops it. The test
+  button now says when the page is open in another app's browser (user agent "; wv)") and
+  which settings to check (silent mode, Do Not Disturb, touch vibration, battery saver).
+Tests: 77 unit, 29 e2e.

@@ -106,10 +106,12 @@ test("T6.4 Got it returns to the listening screen", async ({ page }) => {
   await expect(page.getByTestId("alert")).toHaveCount(0);
   await expect(page.getByRole("main").getByRole("status")).toHaveText(/Listening for train 12627/);
 
-  // Still listening: the same event again within 2 minutes stays quiet, a new one alerts.
+  // Still listening: the same announcement again within 2 minutes shows its details
+  // again (the train-heard alert is up) instead of leaving only "Your train was announced".
   await announce(page);
   await finish(page);
-  await expect(page.getByTestId("alert")).toHaveCount(0);
+  await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
+  await page.getByRole("button", { name: "Got it" }).click();
   await announce(page);
   await finish(page, "train number 1 2 6 2 7 has been cancelled");
   await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The train has been cancelled");

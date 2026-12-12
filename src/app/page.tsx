@@ -65,10 +65,15 @@ export default function Home() {
 
   function testSignal() {
     setFlashKey((k) => k + 1);
+    const sent = vibrate("match");
+    // Android in-app browsers (a link opened from WhatsApp, Gmail, ...) mark themselves "wv".
+    const inApp = /; wv\)/.test(navigator.userAgent);
     setTestResult(
-      vibrate("match")
-        ? "Vibration sent. If the phone did not vibrate, turn on vibration in the phone's sound settings and turn off battery saver."
-        : "This browser cannot vibrate (iPhone, or a computer). Alerts still flash and show on screen.",
+      inApp
+        ? "This page is open inside another app, which usually blocks vibration. Open it in Chrome: tap the menu, then Open in Chrome."
+        : sent
+          ? "Vibration sent. If the phone did not vibrate: turn off silent mode and Do Not Disturb, turn on vibration for touch interactions (Settings, Sound and vibration), turn off battery saver, then try again."
+          : "This browser cannot vibrate (iPhone, or a computer). Alerts still flash and show on screen.",
     );
   }
 
@@ -104,8 +109,10 @@ export default function Home() {
         showAlert({ kind: "event", event, at: Date.now() });
         signal(event.type);
       } else if (alertRef.current?.kind === "matched") {
-        // A repeat (e.g. in another language) of an alert the user already saw.
-        showAlert(null);
+        // The same event as an alert of the last 2 minutes (a repeated
+        // announcement): the train-heard alert is up, so show the details again,
+        // without signalling a second time.
+        showAlert({ kind: "event", event, at: Date.now() });
       }
     };
 

@@ -109,8 +109,14 @@ function findDelay(text: string): number | undefined {
   return total > 0 ? total : undefined;
 }
 
+// Spoken digits are joined into one number, so a number said right after the
+// train number ("12627 छह नंबर प्लेटफार्म") is glued onto it: split it off.
+function splitTrain(text: string, trainNumber: string): string {
+  return text.replace(new RegExp(`(?<=^| )${trainNumber}(\\d{1,2})(?= |$)`, "g"), `${trainNumber} $1`);
+}
+
 export function extractEvent(transcript: string, trainNumber: string): Extraction {
-  const text = segmentFor(prepare(transcript), trainNumber);
+  const text = segmentFor(splitTrain(prepare(transcript), trainNumber), trainNumber);
   const found = CUES.find(([, cues]) => cues.some((c) => hasPhrase(text, c)));
   if (!found) return { confident: false, event: null };
 

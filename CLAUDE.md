@@ -252,6 +252,12 @@ type AnnouncementEvent = {
   readable) with a frame round the edge; at most 2 flashes per second (WCAG
   2.3.1 allows 3); a steady frame with `prefers-reduced-motion`. Signal twice:
   on the train match, then with the event's own vibration pattern.
+- A repeat (the same event for the train within 2 minutes) does not signal
+  again, but if the train-heard alert is up its details are shown again: it
+  used to close, leaving no platform on screen.
+- Spoken digits are joined into one number, so a number said right after the
+  train number ("12627 छह नंबर प्लेटफार्म") is split off the train number
+  before the platform is read.
 - Vibration is called wherever `navigator.vibrate` exists, without checking
   the user agent: Chrome's "Desktop site" mode on Android drops "Android".
   The start screen has a "Test vibration and flash" button.
