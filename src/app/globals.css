@@ -1,0 +1,540 @@
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --station: #ffcc00;
+  --signal: #0b3d91;
+  --muted: #3d3d3d;
+  --danger: #a8001f;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+body {
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font), var(--font-hi), system-ui, Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+button {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 4px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 30rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 1rem;
+}
+
+.brand h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.brand p {
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+/* The yellow station name board: black frame, thin inner rule. */
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: var(--station);
+  border: 6px solid var(--ink);
+  border-radius: 0.375rem;
+  box-shadow: inset 0 0 0 3px var(--station), inset 0 0 0 5px var(--ink);
+}
+
+.board label {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.board input {
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0;
+  border: none;
+  border-bottom: 3px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: clamp(3rem, 15vw, 4rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  border-radius: 0;
+}
+
+.board input::placeholder {
+  color: #665300;
+  font-weight: 400;
+}
+
+.board input:disabled {
+  border-bottom-color: transparent;
+  opacity: 1;
+  -webkit-text-fill-color: var(--ink);
+}
+
+.primary,
+.secondary {
+  width: 100%;
+  min-height: 4rem;
+  border-radius: 0.375rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.primary {
+  border: none;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.primary:disabled {
+  background: var(--muted);
+  cursor: progress;
+}
+
+.secondary {
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  border-left: 6px solid var(--danger);
+  background: #fde8ec;
+  color: var(--danger);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.band {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.125rem;
+}
+
+.band-connecting,
+.band-open,
+.band-reconnecting {
+  min-height: 5rem;
+  padding: 1rem 1.25rem;
+  border-radius: 0.375rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.band-connecting {
+  background: #e6e6e6;
+}
+
+.band-open {
+  background: var(--signal);
+  color: var(--paper);
+}
+
+.band-reconnecting {
+  background: #f29100;
+  border: 3px dashed var(--ink);
+}
+
+/* Bars light up from the real mic level, so they move only when sound arrives. */
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+  height: 2.5rem;
+  padding: 0.375rem;
+  border-radius: 0.375rem;
+  outline: 2px solid currentColor;
+}
+
+.bars span {
+  width: 6px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.3;
+}
+
+.bars span:nth-child(1) { height: 20%; }
+.bars span:nth-child(2) { height: 40%; }
+.bars span:nth-child(3) { height: 60%; }
+.bars span:nth-child(4) { height: 80%; }
+.bars span:nth-child(5) { height: 100%; }
+
+.bars .lit {
+  opacity: 1;
+}
+
+.band-open .bars {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% {
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band-open .bars {
+    animation: none;
+  }
+}
+
+.heard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 6px solid var(--ink);
+  background: #f2f2f2;
+}
+
+.heard h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.heard p {
+  font-size: 1.375rem;
+  overflow-wrap: anywhere;
+}
+
+.credit {
+  margin-top: auto;
+  padding-top: 1rem;
+  border-top: 2px solid #d9d9d9;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.alert-screen {
+  --bg: var(--station);
+  --fg: var(--ink);
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.alert-screen[data-tone="arriving"] { --bg: #0b5f33; --fg: #ffffff; }
+.alert-screen[data-tone="departing"] { --bg: #0b3d91; --fg: #ffffff; }
+.alert-screen[data-tone="on_platform"] { --bg: #00616b; --fg: #ffffff; }
+.alert-screen[data-tone="platform_change"] { --bg: #5a2d82; --fg: #ffffff; }
+.alert-screen[data-tone="delayed"] { --bg: #f29100; --fg: #000000; }
+.alert-screen[data-tone="cancelled"] { --bg: #a8001f; --fg: #ffffff; }
+
+/* A frame round the screen edge, so the flash never hides the text. */
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0.875rem var(--fg);
+  opacity: 0;
+  /* 2 flashes per second for 3 s: under the WCAG limit of 3 per second. */
+  animation: flash 0.5s steps(1) 6;
+}
+
+@keyframes flash {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flash {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+.alert-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.25rem;
+  min-height: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 1.25rem;
+}
+
+.alert-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.alert-train {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.event-icon {
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+}
+
+.alert-event {
+  font-size: clamp(2.25rem, 9vw, 4.25rem);
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+/* Devanagari needs more line height for its marks above and below. */
+.alert-event-hi {
+  font-size: clamp(1.75rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.fact {
+  flex: 1 1 8rem;
+  padding: 0.5rem 0.75rem;
+  border: 3px solid var(--fg);
+  border-radius: 0.375rem;
+}
+
+.fact dt {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.fact dd {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.alert-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.alert-transcript,
+.alert-detail {
+  font-size: 1.375rem;
+}
+
+.alert-screen button {
+  min-height: 3.5rem;
+  padding: 0 1.25rem;
+  border: 3px solid var(--fg);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--fg);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.alert-screen .dismiss {
+  position: sticky;
+  bottom: 1.25rem;
+  z-index: 1;
+  min-height: 4.5rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 2rem;
+  font-weight: 800;
+  box-shadow: 0 0 0 6px var(--bg);
+}
+
+.alert-screen :focus-visible {
+  outline-color: var(--fg);
+}
+
+.isl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.isl-stage {
+  position: relative;
+  width: min(100%, 34rem);
+  aspect-ratio: 1;
+  background: #000000;
+  border: 4px solid var(--fg);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.isl-stage video,
+.isl-card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Each clip starts and ends at the rest pose; a short crossfade joins them into one video. */
+.isl-stage video {
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl-stage video {
+    transition: none;
+  }
+}
+
+.isl-stage video.on {
+  opacity: 1;
+}
+
+.isl-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  color: #ffffff;
+  text-align: center;
+}
+
+.isl-card span {
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+.isl-gloss {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.isl-gloss span {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+}
+
+.isl-gloss .now {
+  background: var(--fg);
+  color: var(--bg);
+}
+
+.isl figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.isl-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.alert-screen .isl-controls button {
+  padding: 0.25rem 0.75rem;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.isl-credit {
+  font-size: 0.875rem;
+}
+
+/* Laptop: the signs on the left, the text on the right. */
+@media (min-width: 60rem) and (orientation: landscape) {
+  .alert-content {
+    grid-template-columns: min(70vh, 40rem) minmax(20rem, 1fr);
+    grid-template-areas:
+      "video head"
+      "video meta"
+      "video dismiss";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 3rem;
+    align-content: center;
+    padding: 2.5rem 3rem;
+  }
+
+  .alert-head { grid-area: head; }
+  .alert-meta { grid-area: meta; }
+  .isl { grid-area: video; }
+
+  .isl-stage {
+    width: 100%;
+  }
+
+  .alert-screen .dismiss {
+    grid-area: dismiss;
+    align-self: start;
+    margin-top: 1rem;
+    position: static;
+    box-shadow: none;
+  }
+}
