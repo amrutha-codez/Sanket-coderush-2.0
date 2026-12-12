@@ -1,0 +1,13 @@
+.env*
+!.env.example
+node_modules
+.next
+.claude
+test-results
+playwright-report
+raw_clips
+isl_videos
+train_announcement_audio
+train-videos (1).zip
+trains_with_pnr_combined_SAMPLE.csv
+*.tsbuildinfo

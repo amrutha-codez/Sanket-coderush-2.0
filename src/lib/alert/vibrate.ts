@@ -14,13 +14,11 @@ export const VIBRATION_PATTERNS: Record<Signal, number[]> = {
   cancelled: [800, 200, 800, 200, 800],
 };
 
-export function isAndroid(userAgent: string): boolean {
-  return /android/i.test(userAgent);
-}
-
-// Only Android browsers vibrate; iOS Safari has no Vibration API and desktop
-// Chrome accepts the call but does nothing.
+// Called wherever the Vibration API exists: Android phones vibrate, iOS
+// Safari has no API, desktop Chrome accepts the call and does nothing. The
+// user agent is not checked: Chrome's "Desktop site" mode drops "Android".
+// False when the browser refuses (no API, or no tap on the page yet).
 export function vibrate(signal: Signal, nav: Navigator = navigator): boolean {
-  if (!isAndroid(nav.userAgent) || !("vibrate" in nav)) return false;
+  if (!("vibrate" in nav)) return false;
   return nav.vibrate(VIBRATION_PATTERNS[signal]);
 }

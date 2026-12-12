@@ -28,6 +28,13 @@ async function alertFor(page: Page, finalText: string) {
     window.__say(t, true);
     window.__utteranceEnd();
   }, finalText);
+  // The train-heard alert signs the number while the announcement goes on; measure
+  // only the final event's signs, played again from the start.
+  await expect(page.getByTestId("alert").locator(".alert-event")).not.toHaveText("Your train was announced", {
+    timeout: 8000,
+  });
+  await page.evaluate(() => (window.__media = []));
+  await page.getByRole("button", { name: "Play signs again" }).click();
 }
 
 test("T7.15 clips play back to back with gaps under 150 ms", async ({ page }) => {

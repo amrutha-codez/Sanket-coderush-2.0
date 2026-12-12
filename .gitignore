@@ -50,3 +50,6 @@ next-env.d.ts
 
 # original ISL screen recordings (clips built from them are in public/isl)
 /isl_videos/
+
+.vercel
+.env*

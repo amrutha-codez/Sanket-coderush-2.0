@@ -16,7 +16,7 @@ export type Utterance = {
 const NONE: Extraction = { confident: false, event: null };
 
 // How long after the train is heard the rest of its announcement is collected.
-export const ANNOUNCEMENT_MS = 20_000;
+export const ANNOUNCEMENT_MS = 60_000;
 
 // Follows announcements as Deepgram streams them. Deepgram ends an utterance
 // at every 1 s pause, and announcements pause after the train number and

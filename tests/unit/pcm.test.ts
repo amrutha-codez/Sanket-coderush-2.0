@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PcmEncoder } from "../../public/pcm-worklet.js";
 
-function encodeSine(inputRate: number, hz: number, seconds: number): Int16Array {
-  const encoder = new PcmEncoder(inputRate);
+function encodeSine(inputRate: number, hz: number, seconds: number, amplitude = 0.5, maxGain = 1): Int16Array {
+  const encoder = new PcmEncoder(inputRate, 16000, 800, maxGain);
   const input = Float32Array.from({ length: inputRate * seconds }, (_, i) =>
-    0.5 * Math.sin((2 * Math.PI * hz * i) / inputRate),
+    amplitude * Math.sin((2 * Math.PI * hz * i) / inputRate),
   );
   const chunks: Int16Array[] = [];
   for (let i = 0; i < input.length; i += 128) chunks.push(...encoder.push(input.subarray(i, i + 128)));
@@ -44,5 +44,13 @@ describe("PcmEncoder", () => {
     const encoder = new PcmEncoder(16000, 16000, 2);
     const [chunk] = encoder.push(Float32Array.from([2, -2]));
     expect(Array.from(chunk)).toEqual([32767, -32768]);
+  });
+
+  it("boosts quiet input up to the gain limit, and leaves normal speech alone", () => {
+    const peak = (out: Int16Array) => Math.max(...Array.from(out.slice(-4000), Math.abs)) / 0x7fff;
+    expect(peak(encodeSine(48000, 440, 2, 0.01, 20))).toBeCloseTo(0.2, 1); // 0.01 x 20
+    expect(peak(encodeSine(48000, 440, 2, 0.05, 20))).toBeCloseTo(0.5, 1); // raised to the target
+    expect(peak(encodeSine(48000, 440, 2, 0.8, 20))).toBeCloseTo(0.8, 1); // never turned down
+    expect(peak(encodeSine(48000, 440, 2, 0.01))).toBeCloseTo(0.01, 2); // off by default
   });
 });

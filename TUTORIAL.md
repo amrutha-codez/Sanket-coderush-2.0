@@ -499,3 +499,59 @@ window end), `layout.tsx` (font), `globals.css`.
 Tests: 73 unit/API, 28 e2e. T6.3 now checks the "Got it" button: with the longer text,
 "Play signs again" is below the fold on a 360x740 phone (reached by scrolling), and the
 check had been reading the first button on the screen instead of "Got it".
+
+### Deploy to Vercel  (2026-12-12)
+What: production deploy at https://sanket-sigma.vercel.app (Vercel project `sanket`, Hobby
+plan). Uploaded from this folder with the Vercel CLI; linking the GitHub repo failed with
+"You need admin or write access" because the repo belongs to another account, whose owner
+must install the Vercel GitHub app on it before `vercel git connect` works.
+How:
+```
+pnpm dlx vercel@latest login                      # device sign-in in the browser
+pnpm dlx vercel@latest link --yes --project sanket --scope vsmodapk-5078s-projects
+pnpm dlx vercel@latest env add <KEY> production --sensitive   # value on stdin, the 4 keys
+pnpm dlx vercel@latest deploy --prod --yes --scope vsmodapk-5078s-projects
+```
+`.vercelignore` keeps `.env*`, the recordings, the original videos and test output out of
+the upload. The CLI also wrote `.vercel/` and a `VERCEL_OIDC_TOKEN` line in `.env.local`
+(both git-ignored).
+Checked live: page, clips, service worker and manifest served; `/api/deepgram-token` issues a
+token; `/api/extract` reached Bedrock; Chrome with the fake mic went through the whole flow
+(alert in English and Hindi, signs playing).
+Open: the API routes are public, so anyone with the link uses the team's Deepgram and Bedrock
+credit; the Bedrock key is short-term and must be replaced with a long-term key; real-phone
+tests (Phase 9) can start now.
+
+### Quiet microphone on Android: software boost and a diagnostics view  (2026-12-12)
+What: on an Android phone the live site reached "Listening" but nothing was transcribed.
+Deepgram's request list showed the phone's sessions arriving with the right length and
+settings, so the audio got there but held no recognisable speech. With echo cancellation
+off, many Android phones give Chrome a raw, very quiet mic input, and Chrome's auto gain may
+not apply. The worklet now boosts quiet audio towards a peak of 0.5 (at most 20x; never turns
+loud audio down; the envelope falls by half in about 1 s). \`?debug=1\` shows the mic sample
+rate, the raw peak, the boost, the seconds of audio sent, Deepgram's message counts and the
+final words heard.
+How: \`public/pcm-worklet.js\` (\`maxGain\`, posts \`{ pcm, gain, peak }\`), \`src/lib/audio/mic.ts\`
+(\`ChunkInfo\`, \`sampleRate\`), \`deepgram.ts\` (\`onMessage\`), \`page.tsx\` (diagnostics).
+Tests: 74 unit (boost: 0.01 -> 0.2, 0.05 -> 0.5, 0.8 unchanged, off by default), 28 e2e; the
+fixture at -32 dB peak goes through the whole flow on the dev server; redeployed and
+rechecked live. Still to confirm on the phone.
+
+### Whole announcement before the event, Android vibration and flash  (2026-12-12)
+The team confirmed the live site works on an Android phone after the mic boost.
+What:
+- The event is decided once per announcement, after 3 s without speech (Deepgram's
+  UtteranceEnd after 1 s, then a 2 s timer that any new speech cancels), or when another
+  train is announced, or after 60 s. Before, the alert showed the first confident reading
+  and updated it, so a fragment could show "arriving" for "has arrived" or miss the
+  platform. The train match still flashes and vibrates at once.
+- More "arrived" wordings: arrived on/at, has reached, is now on / is at platform, आ गई,
+  पहुंच/पहुँच गई, लग चुकी.
+- Vibration no longer checks for "Android" in the user agent (Chrome's desktop-site mode
+  drops it); it is called wherever `navigator.vibrate` exists.
+- The flash now changes the whole background behind the text (black on dark colours, white
+  on yellow/amber), still 2 per second, a steady frame with reduced motion.
+- "Test vibration and flash" on the start screen; `?debug=1` shows whether the last
+  vibration was accepted.
+Tests: 76 unit, 29 e2e. T7.15 now measures the event's signs after a replay, since the
+train-heard alert signs the number while the announcement goes on.

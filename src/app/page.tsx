@@ -20,7 +20,10 @@ const STATUS_TEXT: Record<StreamStatus, string> = {
   closed: "Not listening.",
 };
 
-const QUIET_MS = 4000;
+// An announcement has ended after this much silence. Deepgram reports an
+// UtteranceEnd after 1 s of it (utterance_end_ms), so the rest is waited here.
+const END_PAUSE_MS = 3000;
+const UTTERANCE_END_MS = 1000;
 
 export default function Home() {
   const [train, setTrain] = useState("");
@@ -32,6 +35,10 @@ export default function Home() {
   const [alert, setAlert] = useState<Alert | null>(null);
   const [flashKey, setFlashKey] = useState(0);
   const [collecting, setCollecting] = useState(false);
+  // ?debug=1: what the mic and Deepgram are doing, to diagnose a phone.
+  const [debug, setDebug] = useState(false);
+  const [diag, setDiag] = useState({ rate: 0, gain: 1, peak: 0, seconds: 0, messages: {} as Record<string, number>, words: 0, vibrated: "-" });
+  const [testResult, setTestResult] = useState<string | null>(null);
   const alertRef = useRef<Alert | null>(null);
   const stopAll = useRef<(() => Promise<void>) | null>(null);
 
@@ -52,7 +59,17 @@ export default function Home() {
 
   function signal(s: Signal) {
     setFlashKey((k) => k + 1);
-    vibrate(s);
+    const ok = vibrate(s);
+    setDiag((d) => ({ ...d, vibrated: `${s}: ${ok ? "accepted" : "refused"}` }));
+  }
+
+  function testSignal() {
+    setFlashKey((k) => k + 1);
+    setTestResult(
+      vibrate("match")
+        ? "Vibration sent. If the phone did not vibrate, turn on vibration in the phone's sound settings and turn off battery saver."
+        : "This browser cannot vibrate (iPhone, or a computer). Alerts still flash and show on screen.",
+    );
   }
 
   async function start() {
@@ -62,16 +79,20 @@ export default function Home() {
     }
     setError(null);
     setStarting(true);
+    const debugOn = new URLSearchParams(location.search).has("debug");
+    setDebug(debugOn);
 
     const tracker = createTracker(train);
     const shouldAlert = createDedupe();
     let stream: ReturnType<typeof connectDeepgram> | null = null;
     let mic: Mic;
     try {
-      mic = await startMic((pcm) => {
+      mic = await startMic((pcm, info) => {
         setLevel(audioLevel(pcm));
         stream?.send(pcm);
+        if (debugOn) setDiag((d) => ({ ...d, gain: info.gain, peak: info.peak, seconds: d.seconds + pcm.length / 16000 }));
       });
+      if (debugOn) setDiag((d) => ({ ...d, rate: mic.sampleRate }));
     } catch (e) {
       setError(micErrorMessage(e));
       setStarting(false);
@@ -88,8 +109,10 @@ export default function Home() {
       }
     };
 
-    // The announcement about this train may go on after a pause: wait for the
-    // rest, and close it when nothing more is said for QUIET_MS.
+    // The announcement about this train goes on after pauses (between the train
+    // name and the platform, between languages): it is read only once it has
+    // ended, after END_PAUSE_MS of silence, so the event and platform come from
+    // all of it. The train match itself signals at once.
     let quiet: ReturnType<typeof setTimeout> | undefined;
     const handle = (result: Utterance | null) => {
       if (!result) return;
@@ -98,14 +121,15 @@ export default function Home() {
       // Rules read the text and it is not about this train: nothing to do.
       if (!match && rulesCanRead(transcript)) return;
       setCollecting(!done);
-      if (!done) quiet = setTimeout(() => handle(tracker.flush()), QUIET_MS);
+      if (!done) {
+        quiet = setTimeout(() => handle(tracker.flush()), END_PAUSE_MS - UTTERANCE_END_MS);
+        return;
+      }
 
-      // Shown as soon as the rules are sure; details heard later update it.
       if (match && extraction.confident && extraction.event) {
         showEvent(extraction.event);
         return;
       }
-      if (!done) return;
 
       // The rules could not settle the whole announcement (unclear wording, or
       // a script they cannot read, such as Telugu or Kannada): ask the model.
@@ -123,8 +147,12 @@ export default function Home() {
     stream = connectDeepgram({
       trainNumber: train,
       onStatus: setStatus,
+      onMessage: (type) => debugOn && setDiag((d) => ({ ...d, messages: { ...d.messages, [type]: (d.messages[type] ?? 0) + 1 } })),
       onTranscript: (text, isFinal) => {
+        // Speech again: the announcement has not ended.
+        clearTimeout(quiet);
         setHeard(text);
+        if (debugOn && isFinal) setDiag((d) => ({ ...d, words: d.words + text.split(" ").length }));
         // First signal as soon as the train is heard, before the details.
         if (tracker.update(text, isFinal) && !alertRef.current) {
           showAlert({ kind: "matched", at: Date.now() });
@@ -223,10 +251,36 @@ export default function Home() {
           </button>
         </>
       ) : (
-        <p className="hint">
-          Keep this screen open near the station speaker. When your train is announced, this screen shows the
-          announcement in sign language and large text.
-        </p>
+        <>
+          <p className="hint">
+            Keep this screen open near the station speaker. When your train is announced, this screen shows the
+            announcement in sign language and large text.
+          </p>
+          <button type="button" className="secondary" onClick={testSignal}>
+            Test vibration and flash
+          </button>
+          {testResult && (
+            <>
+              <div className="flash test-flash" key={flashKey} aria-hidden="true" />
+              <p className="hint" role="note">
+                {testResult}
+              </p>
+            </>
+          )}
+        </>
+      )}
+
+      {debug && (
+        <pre className="diag">
+          {[
+            `mic sample rate: ${diag.rate} Hz`,
+            `raw peak: ${diag.peak.toFixed(4)}  boost: x${diag.gain.toFixed(1)}`,
+            `audio sent: ${diag.seconds.toFixed(1)} s`,
+            `deepgram messages: ${JSON.stringify(diag.messages)}`,
+            `final words heard: ${diag.words}`,
+            `last vibration: ${diag.vibrated}`,
+          ].join("\n")}
+        </pre>
       )}
 
       <footer className="credit">Sign videos from the ISL Dictionary, the IEQ Foundation and Anuprayaas.</footer>

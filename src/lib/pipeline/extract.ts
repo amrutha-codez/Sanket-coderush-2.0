@@ -47,8 +47,11 @@ const CUES: [EventType, string[]][] = [
   [
     "on_platform",
     [
-      "standing on", "is standing", "has arrived", "is on platform",
-      "खड़ी", "पहुंच चुकी", "आ चुकी", "khadi", "pahunch chuki", "aa chuki",
+      "standing on", "is standing", "has arrived", "arrived on", "arrived at", "has reached", "is on platform",
+      "is at platform", "is now on platform",
+      "खड़ी", "पहुंच चुकी", "पहुँच चुकी", "पहुंच गई", "पहुँच गई", "पहुंच गयी", "पहुँच गयी",
+      "आ चुकी", "आ गई", "आ गयी", "लग चुकी", "लगी हुई",
+      "khadi", "pahunch chuki", "pahunch gayi", "aa chuki", "aa gayi", "lag chuki",
     ],
   ],
   [

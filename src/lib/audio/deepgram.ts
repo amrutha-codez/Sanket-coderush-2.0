@@ -6,6 +6,8 @@ export type DeepgramOptions = {
   onTranscript: (text: string, isFinal: boolean) => void;
   onUtteranceEnd: () => void;
   onStatus: (status: StreamStatus) => void;
+  // Every message type Deepgram sends, for the diagnostics view.
+  onMessage?: (type: string) => void;
   getToken?: () => Promise<string>;
   WebSocketImpl?: typeof WebSocket;
 };
@@ -76,6 +78,7 @@ export function connectDeepgram(options: DeepgramOptions) {
     };
     ws.onmessage = (event: MessageEvent<string>) => {
       const message: DeepgramMessage = JSON.parse(event.data);
+      options.onMessage?.(message.type);
       if (message.type === "Results") {
         const text = message.channel.alternatives[0]?.transcript ?? "";
         if (text) options.onTranscript(text, message.is_final);

@@ -64,12 +64,15 @@ test.describe("on Android", () => {
   });
 });
 
-test("desktop does not vibrate", async ({ page }) => {
+test("vibrates without an Android user agent too (Chrome desktop-site mode)", async ({ page }) => {
   await listen(page);
   await announce(page);
   await finish(page);
   await expect(page.getByTestId("alert").locator(".alert-event")).toHaveText("The platform has changed to 6");
-  expect(await page.evaluate(() => window.__vibrations)).toEqual([]);
+  expect(await page.evaluate(() => window.__vibrations)).toEqual([
+    [400, 100, 400],
+    [200, 100, 200, 100, 200],
+  ]);
 });
 
 for (const [name, viewport] of [
@@ -130,23 +133,38 @@ test("keeps listening after the train is heard and signs the full event from a l
   await expect(page.getByTestId("gloss")).toHaveText("train12627platform 2arrive");
 });
 
-test("shows the announcement in English and Hindi, and adds details said later", async ({ page }) => {
+test("waits for the whole announcement (3 s pause), then shows it in English and Hindi", async ({ page }) => {
   await listen(page);
   await page.evaluate(() => {
     window.__say("train number 1 2 6 2 7 is running late", true);
     window.__utteranceEnd();
   });
   const alert = page.getByTestId("alert");
-  await expect(alert.locator(".alert-event")).toHaveText("The train is running late");
-  await expect(alert.locator(".alert-event-hi")).toHaveText("ट्रेन देरी से चल रही है");
+  await expect(alert.locator(".alert-event")).toHaveText("Your train was announced");
+  await expect(alert.locator(".alert-event-hi")).toHaveText("आपकी ट्रेन की घोषणा हुई है");
   await expect(alert).toContainText("Listening to the full announcement...");
 
+  // Speech again within 3 s: still the same announcement, nothing decided yet.
+  await page.waitForTimeout(1000);
   await page.evaluate(() => {
     window.__say("by one hour twenty minutes", true);
     window.__utteranceEnd();
   });
+  await page.waitForTimeout(1000);
+  await expect(alert.locator(".alert-event")).toHaveText("Your train was announced");
+
   await expect(alert.locator(".alert-event")).toHaveText("The train is running 1 hour 20 minutes late");
   await expect(alert.locator(".alert-event-hi")).toHaveText("ट्रेन 1 घंटा 20 मिनट देरी से चल रही है");
   await expect(alert.locator(".fact")).toContainText(["Train / ट्रेन12627", "Delay / देरी1 hour 20 minutes / 1 घंटा 20 मिनट"]);
   await expect(page.getByTestId("gloss")).toHaveText("train126271hour20minutelate");
+  await expect(alert).not.toContainText("Listening to the full announcement...");
+});
+
+test("the test button vibrates and flashes", async ({ page }) => {
+  await installFakeDeepgram(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Test vibration and flash" }).click();
+  expect(await page.evaluate(() => window.__vibrations)).toEqual([[400, 100, 400]]);
+  await expect(page.locator(".test-flash")).toBeAttached();
+  await expect(page.getByRole("note")).toContainText("Vibration sent");
 });

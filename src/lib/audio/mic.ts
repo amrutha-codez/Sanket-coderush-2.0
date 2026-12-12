@@ -1,8 +1,11 @@
-export type Mic = { stop: () => Promise<void> };
+export type Mic = { stop: () => Promise<void>; sampleRate: number };
+
+// What the worklet did to the chunk: the boost applied and the raw peak (0..1).
+export type ChunkInfo = { gain: number; peak: number };
 
 // Must be called from the "Start listening" tap: Safari only starts an
 // AudioContext inside a user gesture, so it is created before any await.
-export async function startMic(onChunk: (pcm: Int16Array) => void): Promise<Mic> {
+export async function startMic(onChunk: (pcm: Int16Array, info: ChunkInfo) => void): Promise<Mic> {
   if (!window.isSecureContext) throw new DOMException("Not a secure context", "SecurityError");
 
   const context = new AudioContext();
@@ -21,13 +24,15 @@ export async function startMic(onChunk: (pcm: Int16Array) => void): Promise<Mic>
   await context.audioWorklet.addModule("/pcm-worklet.js");
   const source = context.createMediaStreamSource(stream);
   const node = new AudioWorkletNode(context, "pcm-encoder");
-  node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => onChunk(new Int16Array(e.data));
+  node.port.onmessage = (e: MessageEvent<{ pcm: ArrayBuffer } & ChunkInfo>) =>
+    onChunk(new Int16Array(e.data.pcm), { gain: e.data.gain, peak: e.data.peak });
   // The node outputs silence; connecting it to the destination keeps every
   // browser pulling audio through it.
   source.connect(node).connect(context.destination);
   await context.resume();
 
   return {
+    sampleRate: context.sampleRate,
     stop: async () => {
       stream.getTracks().forEach((t) => t.stop());
       source.disconnect();

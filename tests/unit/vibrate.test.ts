@@ -19,12 +19,13 @@ describe("vibrate", () => {
     expect(fn).toHaveBeenLastCalledWith(VIBRATION_PATTERNS.match);
   });
 
-  it("T6.2 does not vibrate on iPhone or desktop", () => {
-    for (const ua of [IPHONE, MAC_CHROME]) {
-      const { fn, nav: other } = nav(ua);
-      expect(vibrate("cancelled", other)).toBe(false);
-      expect(fn).not.toHaveBeenCalled();
-    }
+  it("T6.2 vibrates wherever the API exists, whatever the user agent (Android in desktop-site mode)", () => {
+    const { fn, nav: desktopSite } = nav(MAC_CHROME);
+    expect(vibrate("cancelled", desktopSite)).toBe(true);
+    expect(fn).toHaveBeenCalledWith(VIBRATION_PATTERNS.cancelled);
+  });
+
+  it("T6.2 does nothing without the Vibration API (iPhone)", () => {
     expect(vibrate("cancelled", nav(IPHONE, false).nav)).toBe(false);
   });
 

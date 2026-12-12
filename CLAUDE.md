@@ -148,7 +148,7 @@ uv run scripts/prepare_clips.py check      # 480x480, H.264, no audio, < 1 MB, <
 |---|---|
 | Framework | Next.js (App Router), TypeScript, strict mode |
 | Package manager | pnpm |
-| Hosting | Vercel (HTTPS is required for mic access) |
+| Hosting | Vercel (HTTPS is required for mic access): https://sanket-sigma.vercel.app, project `sanket`, uploaded with the Vercel CLI (not linked to GitHub: the repo owner must install the Vercel app first) |
 | Speech-to-text | Deepgram Nova-3 live streaming, `language=hi` (Hindi; keeps English words in Latin script), numerals on, keyterms = user's train number and name. Chosen by measurement on the team's recordings: 9/17 English/Hindi recordings right with `hi`, 5 with `multi`, 5 with `en-IN`; `multi` returned no text at all for some Hindi recordings |
 | Extraction fallback | Amazon Bedrock, `qwen.qwen3-coder-30b-a3b-instruct` (chosen by comparison; Claude not available on the account), OpenAI-compatible `bedrock-mantle` endpoint via `fetch`, Amazon Bedrock API key; server only |
 | ISL gloss | Template gloss only for now; AI gloss (Bedrock, manifest vocabulary) not built |
@@ -178,7 +178,7 @@ src/
       mic.ts                    getUserMedia + AudioWorklet wiring
       deepgram.ts               live WebSocket client
     alert/
-      vibrate.ts                Android-only vibration patterns
+      vibrate.ts                vibration patterns (wherever the Vibration API exists)
       wakelock.ts
     isl/
       templates.ts              event -> template gloss (fallback)
@@ -221,27 +221,40 @@ type AnnouncementEvent = {
 - Web app first. A native Android app is out of scope for now.
 - PCM over AudioWorklet, not MediaRecorder: Safari's MediaRecorder produces
   MP4/AAC while Chrome produces WebM/Opus. PCM behaves the same everywhere.
+- The worklet boosts quiet input towards a peak of 0.5 (at most 20x, never
+  turns loud audio down): with echo cancellation off, Android phones give a
+  raw, very quiet mic input that Deepgram could not transcribe. `?debug=1`
+  shows the mic rate, raw peak, boost, audio sent, Deepgram messages, words
+  heard and whether the last vibration was accepted.
 - Train matching tolerates one misheard digit, but never in the last digit:
   up and down trains differ only there (12627 / 12628). The train name is used
   only when no train number was heard.
 - Match on interim transcripts (fast first signal); extract only after
   Deepgram's `UtteranceEnd` (1 s of silence). `speech_final` fires at every short
   pause and would split one announcement into several pieces.
-- Once the train is heard, keep listening: the tracker joins the following
-  utterances until another train is announced or 20 s have passed
-  (`ANNOUNCEMENT_MS`); 4 s without speech closes it too. The alert shows the
-  event as soon as the rules are confident and updates it (text and signs)
-  when later utterances add details; the model is asked only when the whole
-  announcement is still unclear.
+- Once the train is heard, listen to the whole announcement before deciding
+  the event: the tracker joins the following utterances until 3 s without
+  speech (`END_PAUSE_MS` in page.tsx: Deepgram's UtteranceEnd after 1 s, then
+  2 s more; any new speech restarts the wait), another train is announced,
+  or 60 s pass (`ANNOUNCEMENT_MS`). Only then is the full text read (rules;
+  the model only if the rules cannot settle it), so "has arrived" is not
+  taken for "arriving" and a platform said late is not lost. Until then the
+  alert says "Your train was announced / Listening to the full
+  announcement..." and signs the train number.
 - The alert states the event as a full sentence in English and in Hindi
   (`describeEvent` returns both), with a facts row (train, platform, delay).
   Hindi uses Noto Sans Devanagari (Atkinson has no Devanagari). Text in scripts the
   rules cannot read is sent with the other unreadable utterances of the last 20 s.
 - Every alert signs something: TRAIN + the train digits as soon as the train
   is heard, the full template gloss once the event is known.
-- Alert flash: at most 2 flashes per second (WCAG 2.3.1 allows 3), none
-  with `prefers-reduced-motion`. Signal twice: on the train match, then with
-  the event's own vibration pattern.
+- Alert flash: the whole background flashes behind the text (to black on the
+  dark event colours, to white on yellow and amber, so the text stays
+  readable) with a frame round the edge; at most 2 flashes per second (WCAG
+  2.3.1 allows 3); a steady frame with `prefers-reduced-motion`. Signal twice:
+  on the train match, then with the event's own vibration pattern.
+- Vibration is called wherever `navigator.vibrate` exists, without checking
+  the user agent: Chrome's "Desktop site" mode on Android drops "Android".
+  The start screen has a "Test vibration and flash" button.
 - The model is never told the passenger's train: it lists the train numbers it
   hears and the code compares them. Told the train and asked yes/no, it said
   yes to wrong trains. `temperature: 0`. In English/Hindi text the model's
@@ -317,4 +330,5 @@ pnpm test:live      # live Deepgram/Bedrock checks (uses .env.local)
 pnpm test:e2e       # Playwright, on a production build (port 3100)
 pnpm lint
 pnpm build
+pnpm dlx vercel@latest deploy --prod --yes --scope vsmodapk-5078s-projects   # redeploy
 ```

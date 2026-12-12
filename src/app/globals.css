@@ -263,6 +263,8 @@ button {
 .alert-screen {
   --bg: var(--station);
   --fg: var(--ink);
+  /* Flash colour: the text stays readable on it (black text -> white, white text -> black). */
+  --flash: #ffffff;
   position: fixed;
   inset: 0;
   overflow-y: auto;
@@ -270,19 +272,19 @@ button {
   color: var(--fg);
 }
 
-.alert-screen[data-tone="arriving"] { --bg: #0b5f33; --fg: #ffffff; }
-.alert-screen[data-tone="departing"] { --bg: #0b3d91; --fg: #ffffff; }
-.alert-screen[data-tone="on_platform"] { --bg: #00616b; --fg: #ffffff; }
-.alert-screen[data-tone="platform_change"] { --bg: #5a2d82; --fg: #ffffff; }
+.alert-screen[data-tone="arriving"] { --bg: #0b5f33; --fg: #ffffff; --flash: #000000; }
+.alert-screen[data-tone="departing"] { --bg: #0b3d91; --fg: #ffffff; --flash: #000000; }
+.alert-screen[data-tone="on_platform"] { --bg: #00616b; --fg: #ffffff; --flash: #000000; }
+.alert-screen[data-tone="platform_change"] { --bg: #5a2d82; --fg: #ffffff; --flash: #000000; }
 .alert-screen[data-tone="delayed"] { --bg: #f29100; --fg: #000000; }
-.alert-screen[data-tone="cancelled"] { --bg: #a8001f; --fg: #ffffff; }
+.alert-screen[data-tone="cancelled"] { --bg: #a8001f; --fg: #ffffff; --flash: #000000; }
 
-/* A frame round the screen edge, so the flash never hides the text. */
+/* The whole background flashes, behind the text, with a frame round the edge. */
 .flash {
   position: fixed;
   inset: 0;
-  z-index: 2;
   pointer-events: none;
+  background: var(--flash);
   box-shadow: inset 0 0 0 0.875rem var(--fg);
   opacity: 0;
   /* 2 flashes per second for 3 s: under the WCAG limit of 3 per second. */
@@ -298,14 +300,17 @@ button {
   }
 }
 
+/* Reduced motion: no flashing, a steady frame instead. */
 @media (prefers-reduced-motion: reduce) {
   .flash {
     animation: none;
     opacity: 1;
+    background: none;
   }
 }
 
 .alert-content {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
@@ -537,4 +542,18 @@ button {
     position: static;
     box-shadow: none;
   }
+}
+
+.diag {
+  padding: 0.75rem;
+  background: #f2f2f2;
+  font-size: 0.875rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* "Test vibration and flash" on the start screen: the alert's flash, in station yellow. */
+.test-flash {
+  --flash: var(--station);
+  --fg: var(--ink);
 }
